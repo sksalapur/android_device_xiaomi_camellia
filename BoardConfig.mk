@@ -119,11 +119,13 @@ BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 
-# Let vendor/lineage pick the reserved size. It defaults this to true for
+# Let vendor/voltage pick the reserved size. It defaults this to true for
 # PRODUCT_VIRTUAL_AB_OTA devices (we are one: misc_info virtual_ab=true), which
 # reserves 1188036608 instead of 1957691392 and returns ~734 MB to super.
 # Overriding it to false here also defeated the `?=` in that file.
--include vendor/lineage/config/BoardConfigReservedSize.mk
+-include vendor/voltage/config/BoardConfigReservedSize.mk
+
+TARGET_BOOT_ANIMATION_RES := 1920
 
 TARGET_COPY_OUT_SYSTEM_EXT := system_ext
 TARGET_COPY_OUT_PRODUCT := product

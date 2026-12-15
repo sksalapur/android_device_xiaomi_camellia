@@ -6,9 +6,9 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/lineage_camellia.mk
+    $(LOCAL_DIR)/voltage_camellia.mk
 
 COMMON_LUNCH_CHOICES := \
-    lineage_camellia-bp4a-user \
-    lineage_camellia-bp4a-userdebug \
-    lineage_camellia-bp4a-eng
+    voltage_camellia-bp4a-user \
+    voltage_camellia-bp4a-userdebug \
+    voltage_camellia-bp4a-eng
