@@ -6,9 +6,9 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/lineage_camellia.mk
+    $(LOCAL_DIR)/voltage_camellia.mk
 
 COMMON_LUNCH_CHOICES := \
-    lineage_camellia-cp2a-user \
-    lineage_camellia-cp2a-userdebug \
-    lineage_camellia-cp2a-eng
+    voltage_camellia-cp2a-user \
+    voltage_camellia-cp2a-userdebug \
+    voltage_camellia-cp2a-eng

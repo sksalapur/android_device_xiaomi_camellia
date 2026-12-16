@@ -50,6 +50,7 @@ TARGET_NO_BOOTLOADER := true
 
 # Display (Tianma NT36672C FHD+ 1080x2400 90Hz, 440dpi from stock build.prop)
 TARGET_SCREEN_DENSITY := 440
+TARGET_BOOT_ANIMATION_RES := 1920
 
 # HIDL (MTK common + Xiaomi common matrices added by their VINTF packages)
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
@@ -123,7 +124,7 @@ BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 # PRODUCT_VIRTUAL_AB_OTA devices (we are one: misc_info virtual_ab=true), which
 # reserves 1188036608 instead of 1957691392 and returns ~734 MB to super.
 # Overriding it to false here also defeated the `?=` in that file.
--include vendor/lineage/config/BoardConfigReservedSize.mk
+-include vendor/voltage/config/BoardConfigReservedSize.mk
 
 TARGET_COPY_OUT_SYSTEM_EXT := system_ext
 TARGET_COPY_OUT_PRODUCT := product
@@ -150,7 +151,7 @@ TARGET_USERIMAGES_USE_F2FS := true
 ENABLE_VENDOR_RIL_SERVICE := true
 
 # SELinux (inherit common MTK vendor policies + our device-specific rules)
-include device/lineage/sepolicy/libion/sepolicy.mk
+include device/voltage/sepolicy/libion/sepolicy.mk
 include device/mediatek/sepolicy_vndr/SEPolicy.mk
 BOARD_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
