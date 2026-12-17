@@ -1,35 +1,39 @@
-# Xiaomi Redmi Note 10 5G (camellia)
+# Xiaomi Redmi Note 10 5G / Redmi Note 10T 5G / POCO M3 Pro 5G (`camellia`) — VoltageOS 17
 
-Device configuration for the Xiaomi Redmi Note 10 5G. The Redmi Note 10T 5G and
-the POCO M3 Pro 5G are the same hardware under different names and are covered
-by this tree.
+Device configuration for the MediaTek MT6833 (`camellia`) family on **VoltageOS 17** (`voltage-17`, Android 17 / `cp2a`), forked from [cristidclxvi/android_device_xiaomi_camellia](https://github.com/cristidclxvi/android_device_xiaomi_camellia) (`lineage-24.0`).
 
 ```
 #
 # Copyright (C) 2026 The LineageOS Project
+# Copyright (C) 2026 cristidclxvi
+# Copyright (C) 2026 sksalapur
 #
 # SPDX-License-Identifier: Apache-2.0
 #
 ```
 
+---
+
 ## Specifications
 
-| | |
+| Component | Specification |
 |---|---|
 | SoC | MediaTek MT6833 Dimensity 700 |
-| CPU | 2x2.2 GHz Cortex-A76 + 6x2.0 GHz Cortex-A55 |
+| CPU | 2x 2.2 GHz Cortex-A76 + 6x 2.0 GHz Cortex-A55 |
 | GPU | Mali-G57 MC2 |
-| Memory | 4/6/8 GB LPDDR4X |
-| Storage | 64/128 GB UFS 2.2, microSD |
+| Memory | 4 / 6 / 8 GB LPDDR4X |
+| Storage | 64 / 128 GB UFS 2.2 + microSD |
 | Display | 6.5" 1080x2400 IPS LCD, 90 Hz |
-| Battery | 5000 mAh |
-| Rear camera | 48 MP wide + 2 MP depth + 2 MP macro |
-| Front camera | 8 MP |
-| Shipped with | Android 11, MIUI 12 |
+| Battery | 5000 mAh (18 W USB-C PD / fast charge) |
+| Rear Camera | 48 MP wide + 2 MP depth + 2 MP macro |
+| Front Camera | 8 MP |
+| Shipped OS | Android 11, MIUI 12 (vendor blobs: MIUI 14 `V14.0.6.0.TKSMIXM`) |
 
-## Models covered
+---
 
-| Model | Name | SKU |
+## Models Covered
+
+| Model | Market Name | SKU (`ro.boot.product.hardware.sku`) |
 |---|---|---|
 | M2103K19C | Redmi Note 10 5G | `camellia` |
 | M2103K19I | Redmi Note 10T 5G | `camellia` |
@@ -37,192 +41,110 @@ by this tree.
 | M2103K19PI | POCO M3 Pro 5G | `camelliap` |
 | M2103K19PG | POCO M3 Pro 5G | `camellianp` |
 
-One build serves all five. Both touchscreen controllers, both fingerprint
-readers, both backlight ICs, all five display panels and every camera module
-combination are compiled in and selected at boot from the bootloader's hardware
-IDs.
+One unified build supports all five models. Touchscreen drivers (`NT36672C` / `FT8722`), fingerprint HALs, backlight ICs, display panels, NFC gating (`camellian`/`camellianp`), and camera modules are detected at runtime.
 
-## Unofficial LineageOS 24.0
+---
 
-This tree is not part of official LineageOS, and no official build exists for
-this device. This branch is Android 17. Android 16 is on the
-[`lineage-23.2`](../../tree/lineage-23.2) branch.
+## VoltageOS 17 Additions (`sksalapur`)
 
-- Downloads and checksums: [Releases](../../releases)
-- Installing: [docs/INSTALL.md](docs/INSTALL.md)
-- Why the tree looks the way it does: [docs/NOTES.md](docs/NOTES.md)
+On top of `cristidclxvi`'s `lineage-24.0` bring-up, this branch (`voltage-17`) adds:
 
-### Status
+- **VoltageOS 17 (`cp2a`) Adaptation:**
+  - Switched product definitions (`voltage_camellia`, `AndroidProducts.mk`, `vendor/voltage` SELinux `libion` / `perfmgr` paths), dropped `LineageSDKOverlayCamellia`, and configured `SettingsOverlayCamellia` (`Unofficial by sksalapur`).
+- **5G NR Standalone (SA) Fix (`5g_init/` & RRO):**
+  - Added `<bool name="config_telephony5gStandalone">true</bool>` in `FrameworksResOverlayCamellia`.
+  - Added `mtk_5g_sa` boot helper (`5g_init/`, SELinux `mtk_5g_sa.te` & `file_contexts`) querying/setting `AT+E5GOPT=7` at boot so Jio True5G / NR SA attaches reliably without manual `*#*#4636#*#*` toggles.
+- **SIM Hot-Swap Support:**
+  - Enabled `<bool name="config_hotswapCapable">true</bool>` in `FrameworksResOverlayCamellia` so inserting a SIM tray does not trigger a spurious reboot prompt.
+- **Prebuilt ConsumerIR App (`MiRemote`):**
+  - Included unprivileged prebuilt `MiRemote` (`prebuilt/apps/MiRemote/`) because Play Store marks older MIUI IR apps incompatible on Android 17.
+- **MIUI 14 Camera + Aperture Dual Support:**
+  - Integrated [android_device_xiaomi_miuicamera-camellia](https://github.com/sksalapur/android_device_xiaomi_miuicamera-camellia) (`MiuiCamera` APK + JNI/ISPHAL fixes) alongside LineageOS `Aperture` (with `ApertureOverlayCamellia` unlocking macro/auxiliary lenses).
+- **Kernel & Recovery Additions (in companion `kernel/xiaomi/camellia` & `bootable/recovery`):**
+  - Enabled `CONFIG_KALLSYMS_ALL=y` + 4.14 APatch/KernelPatch compatibility in defconfig.
+  - Enabled recovery touchscreen support for Novatek/FocalTech panels and fixed `minui` DRM connector/CRTC handling in `bootable/recovery`.
 
-| | |
-|---|---|
-| Boot, telephony, 5G, mobile data, SMS | works |
-| VoLTE | works |
-| Wi-Fi 2.4/5 GHz, Bluetooth, GPS, FM radio | works |
-| Cameras, main and front | works |
-| Depth and macro sensors | auxiliary, not app-visible, same as stock |
-| Audio, sensors, fingerprint, IR blaster | works |
-| 90 Hz display, touch, auto-brightness | works |
-| LiveDisplay including Outdoor mode | works |
-| NFC (`camellian` / `camellianp` only) | works; hardware absent on other SKUs |
-| Per-app firewall, Data Saver | works |
-| Wi-Fi hotspot including tethered DNS | works |
-| 32-bit apps (`armeabi-v7a`) | works |
+---
 
-The table is the 23.2 state. On 24.0 everything in it was tested again except
-FM radio, the IR blaster and NFC.
+## Verified Status (`M2103K19I` / VoltageOS 17)
 
-Built `userdebug`, but not a debuggable build: `ro.debuggable=0`, `ro.secure=1`,
-`ro.build.tags=release-keys`. `boot` and `vbmeta` are signed with a test key, so
-**never relock the bootloader while this is installed**.
+| Feature | Status | Notes |
+|---|---|---|
+| Boot, `Enforcing` SELinux | Works | Verified on slot A/B with VoltageOS recovery |
+| 5G NR SA / NSA, LTE, VoLTE (`IMS`) | Works | Verified live on Jio True5G NR SA (`ccmni0` `NrQos`) & SIM slot switching |
+| Wi-Fi 2.4/5 GHz & Hotspot | Works | Single-band repeater channel sharing active |
+| Bluetooth & LHDC V5 | Works | Verified LHDC V5 negotiation |
+| GPS / GNSS | Works | Network-assisted location & GNSS lock |
+| Cameras (`MiuiCamera` & `Aperture`) | Works | 48MP/main, front, macro, 120fps slow-mo (`HSR_120`), 0 AVC denials |
+| Audio (Speaker, 3.5mm jack, BT) | Works | Mono loudspeaker (`LINEOUT L`), matches stock |
+| Fingerprint, Sensors, Auto-brightness | Works | Side capacitive FPS, hardware sensors (`type 75` crash patched) |
+| IR Blaster (`MiRemote`) | Works | `consumerir` HAL + prebuilt `/product/app/MiRemote` |
+| 90 Hz / 60 Hz Display, HBM, Charging | Works | 18W USB-C PD verified |
+| FM Radio, NFC (`camellian`/`camellianp`) | Untested on 17 (`M2103K19I`) | Expected working from `lineage-24.0` parity (NFC hardware absent on `camellia`) |
 
-I test on an M2103K19C only. Users have reported the M2103K19G and the
-M2103K19PG working. The two India models are expected to work and nothing is
-known to be wrong with them, but no one has reported on them yet.
+### Minor Known Behaviors
+- **Double-Tap-to-Wake right after Double-Tap-to-Sleep:** Waiting ~0.6 s after the screen goes off allows DT2W to trigger reliably; tapping within the first ~0.55 s lands inside Android's 400 ms `ColorFade` screen-off transition + panel `120 ms` sleep + `nvt_ts_tp_suspend()` (`0x13`) settle window before wakeup gestures arm.
+- **QS Pulldown Live Blur:** VoltageOS enables live cross-window/shade blur (`TARGET_ENABLE_BLUR=true`) on the dual-core Mali-G57 MC2 at 90 Hz; fast repeated pulls can occasionally drop frames if GPU composition stalls (`debug.sf.enable_gl_backpressure=1`).
+
+---
 
 ## Building
 
-The kernel is not in the LineageOS organisation, so it needs a local manifest.
-Save this as `.repo/local_manifests/camellia.xml` in a `lineage-24.0` tree:
+Save the local manifest as `.repo/local_manifests/camellia.xml` inside a VoltageOS `17` tree (see the [voltage_camellia](https://github.com/sksalapur/voltage_camellia) manifest repository for full copy-paste setup, platform fork summary, and pre-built `camellia.xml`):
 
-```xml
-<manifest>
-  <project name="cristidclxvi/android_device_xiaomi_camellia"
-           path="device/xiaomi/camellia" remote="github" revision="lineage-24.0" />
-  <project name="cristidclxvi/android_kernel_xiaomi_camellia"
-           path="kernel/xiaomi/camellia" remote="github" revision="lineage-24.0" />
-  <project name="cristidclxvi/android_kernel_modules_xiaomi_camellia"
-           path="kernel/xiaomi/vendor" remote="github" revision="lineage-24.0" />
-  <project name="LineageOS/android_device_mediatek_sepolicy_vndr"
-           path="device/mediatek/sepolicy_vndr" remote="github" />
-  <project name="LineageOS/android_hardware_mediatek"
-           path="hardware/mediatek" remote="github" />
-  <project name="LineageOS/android_hardware_xiaomi"
-           path="hardware/xiaomi" remote="github" />
-
-  <!-- MediaTek IMS. Provides com.mediatek.ims, which binds the
-       IRadio/imsAospSlot1|2 instances the MTK RIL registers. Without it no
-       ImsService is bound and calls fall back to GSM instead of using VoLTE.
-       Pinned to a SHA on purpose: the payload is a prebuilt APK that gets our
-       platform signature, so it must not change under us. The APK was built
-       for Android 16. It registers and carries VoLTE calls on 17. -->
-  <project name="cristidclxvi/android_vendor_mediatek_ims"
-           path="vendor/mediatek/ims" remote="github"
-           revision="32a265afc6a297b20e8c8a4c870133de0e188884" />
-
-  <!-- Kernel compiler. LineageOS ships clang r547379 and newer; this 4.14
-       tree needs r383902, which AOSP keeps only on its Android 12 branches.
-       Nothing else is needed: the kernel builds with LLVM=1 LLVM_IAS=1, so no
-       GCC and no GNU binutils. -->
-  <project name="platform/prebuilts/clang/host/linux-x86"
-           path="prebuilts/clang/host/linux-x86-r383902"
-           remote="aosp" revision="refs/tags/android-12.1.0_r27"
-           clone-depth="1" />
-</manifest>
-```
-
-That branch of the toolchain also carries an `Android.mk` which the current
-build system refuses to see under `prebuilts/`, and which would pull in test
-binaries this tree does not ship. Nothing in it is meant to be built, so mark
-the directory once after syncing:
-
-```
-touch prebuilts/clang/host/linux-x86-r383902/.find-ignore
-```
-
-Apply the patches in [`patches/`](patches). They change repositories the
-LineageOS manifest already provides and they are not optional. Then:
-
-```
+```bash
 source build/envsetup.sh
-lunch lineage_camellia-cp2a-userdebug
+lunch voltage_camellia-cp2a-userdebug
 mka bacon
 ```
 
-Proprietary blobs are not included. Extract them from a device running stock
-MIUI 14 V14.0.6.0 with `./extract-files.py`.
+> **Note on proprietary repos:** `proprietary_vendor_xiaomi_camellia` (extracted from `V14.0.6.0.TKSMIXM`) and `proprietary_vendor_xiaomi_miuicamera-camellia` (extracted from `V14.0.6.0.TKSINXM`) are kept private on GitHub. Extract blobs from stock MIUI 14 using `./extract-files.py` in `device/xiaomi/camellia` and `device/xiaomi/miuicamera-camellia` if you do not have access.
 
-A build from these repositories is functionally identical to a release but not
-bit-identical. `CONFIG_LTO_CLANG` and `CONFIG_CFI_CLANG` make the kernel
-non-deterministic, the build date and version strings are baked into the system
-properties, and released images are signed with a private release key that is
-not published, so your own build gets whichever keys you sign it with.
+For deep hardware/kernel/bring-up notes, see [docs/NOTES.md](docs/NOTES.md), [docs/INSTALL.md](docs/INSTALL.md), and [patches/README.md](patches/README.md).
 
-## Related
+---
 
-- Kernel: [android_kernel_xiaomi_camellia](https://github.com/cristidclxvi/android_kernel_xiaomi_camellia) — 4.14.357-openela, branch `lineage-24.0`
-- Connectivity modules: [android_kernel_modules_xiaomi_camellia](https://github.com/cristidclxvi/android_kernel_modules_xiaomi_camellia), branch `lineage-24.0`
+## Forked & Companion Repositories (`sksalapur`)
 
-The kernel branch started from MiCode's `camellian-t-oss` drop and has since
-been merged up to the OpenELA 4.14.357 stable tag, so the MediaTek and Xiaomi
-history is intact alongside upstream's. To see what was changed for this
-device on top of the merge:
+| Path | Repository | Branch |
+|---|---|---|
+| Manifest & Release Hub | [sksalapur/voltage_camellia](https://github.com/sksalapur/voltage_camellia) | `voltage-17` |
+| `device/xiaomi/camellia` | [sksalapur/android_device_xiaomi_camellia](https://github.com/sksalapur/android_device_xiaomi_camellia) | `voltage-17` |
+| `device/xiaomi/miuicamera-camellia` | [sksalapur/android_device_xiaomi_miuicamera-camellia](https://github.com/sksalapur/android_device_xiaomi_miuicamera-camellia) | `voltage-17` |
+| `kernel/xiaomi/camellia` | [sksalapur/android_kernel_xiaomi_camellia](https://github.com/sksalapur/android_kernel_xiaomi_camellia) | `voltage-17` |
+| `kernel/xiaomi/vendor` | [sksalapur/android_kernel_modules_xiaomi_camellia](https://github.com/sksalapur/android_kernel_modules_xiaomi_camellia) | `voltage-17` |
+| `vendor/mediatek/ims` | [sksalapur/android_vendor_mediatek_ims](https://github.com/sksalapur/android_vendor_mediatek_ims) | `voltage-17` |
+| `device/mediatek/sepolicy_vndr` | [sksalapur/android_device_mediatek_sepolicy_vndr](https://github.com/sksalapur/android_device_mediatek_sepolicy_vndr) | `voltage-17` |
+| `vendor/voltage` | [sksalapur/vendor_voltage](https://github.com/sksalapur/vendor_voltage) | `voltage-17` |
+| `bootable/recovery` | [sksalapur/bootable_recovery](https://github.com/sksalapur/bootable_recovery) | `voltage-17` |
+| `frameworks/av` | [sksalapur/frameworks_av](https://github.com/sksalapur/frameworks_av) | `voltage-17` |
+| `hardware/interfaces` | [sksalapur/hardware_interfaces](https://github.com/sksalapur/hardware_interfaces) | `voltage-17` |
+| `hardware/voltage/interfaces` | [sksalapur/hardware_voltage_interfaces](https://github.com/sksalapur/hardware_voltage_interfaces) | `voltage-17` |
+| `packages/apps/FMRadio` | [sksalapur/packages_apps_FMRadio](https://github.com/sksalapur/packages_apps_FMRadio) | `voltage-17` |
+| `packages/modules/Bluetooth` | [sksalapur/packages_modules_Bluetooth](https://github.com/sksalapur/packages_modules_Bluetooth) | `voltage-17` |
+| `packages/modules/Wifi` | [sksalapur/packages_modules_Wifi](https://github.com/sksalapur/packages_modules_Wifi) | `voltage-17` |
 
-```
-git log --oneline v4.14.357-openela..lineage-24.0
-```
-
-The Wi-Fi, Bluetooth, GPS, FM and WMT/FEM modules are built from the sources in
-the modules repository rather than shipped as prebuilt binaries. `lsmod` on a
-running device lists exactly what that produces.
+---
 
 ## Credits
 
-This tree targets LineageOS 24.0 and was built against the stock MIUI 14 vendor
-image, but it is not the first camellia work and should not read as though it
-were.
+This port stands directly on the shoulders of the camellia, dm700-devs, LineageOS, and VoltageOS communities:
 
-Some of it is carried verbatim from the camellia tree at
-[dm700-devs/device_xiaomi_camellia](https://github.com/dm700-devs/device_xiaomi_camellia):
-the power HAL extension under `power/`, the vendor SELinux policy under
-`sepolicy/vendor/`, several of the `rootdir/etc/init.*.rc` files, and the
-extract-utils scaffolding. Those files are unmodified, copyright headers
-included.
-
-Thanks to the people who wrote them: rio004, bengris32, Zinadin Zidan,
-SahilSonar, Matsvei Niaverau, Jerry Zhang, Arne Coucheron and Arian.
-
-Anyone can check exactly what is shared and what is not:
-
-```
-git clone https://github.com/dm700-devs/device_xiaomi_camellia /tmp/dm700
-diff -rq . /tmp/dm700 --exclude=.git
-```
-
-The files under `configs/` are extracted from the stock vendor image. They are
-byte-identical in any camellia tree because they all come out of the same MIUI
-image, not because one was copied from another.
-
-### Contributions
-
-These came from other people's forks and pull requests. Each was reviewed before
-it went in, some with changes the commit messages describe, and the commits keep
-their authors.
-
-- [fieldmar](https://github.com/fieldmar): found why VoLTE never registered and
-  fixed it; the Redmi Note 13 5G (`gold`) Wi-Fi and Bluetooth firmware; the
-  Codec2 patch that stops long video sessions from killing the decoder; the
-  Wi-Fi repeater hotspot.
-- [Clément Songis](https://github.com/clement-songis): LineageOS charging control
-  and the fast charge toggle, charging power reporting, zram writeback and the
-  lmkd tuning that goes with it, the A2DP reconnect patch, and NFC verification
-  on `camellian`.
-- [Sushrut1101](https://github.com/Sushrut1101) for dm700-devs, and crDroid, chose
-  and shipped that `gold` firmware set for camellia first.
-- [kasowskipawel-hub](https://github.com/kasowskipawel-hub) reviewed both of
-  fieldmar's pull requests on a POCO M3 Pro 5G.
+- **[cristidclxvi](https://github.com/cristidclxvi)** — LineageOS 23.2 & 24.0 (`android_device_xiaomi_camellia`, 4.14.357-openela kernel + Linux 5.10 BPF backport, MT6833 connectivity kernel modules, MediaTek IMS fork, extensive hardware documentation & platform patches).
+- **[dm700-devs](https://github.com/dm700-devs/device_xiaomi_camellia)** contributors — `rio004`, `bengris32`, `Zinadin Zidan`, `SahilSonar`, `Matsvei Niaverau`, `Jerry Zhang`, `Arne Coucheron`, and `Arian` (power HAL extension, vendor sepolicy, init scripts, extract-utils base).
+- **[fieldmar](https://github.com/fieldmar)** — VoLTE IMS root-cause fix, `gold` Wi-Fi/BT firmware, Codec2 MediaTek fence-leak patch, and Wi-Fi repeater hotspot.
+- **[Clément Songis](https://github.com/clement-songis)** — LineageOS charging control & fast-charge toggle, zram writeback & lmkd tuning, A2DP reconnect fix, and `camellian` NFC testing.
+- **[Sushrut1101](https://github.com/Sushrut1101)** — Selected/shipped `gold` connsys firmware set on `dm700-devs`.
+- **[kasowskipawel-hub](https://github.com/kasowskipawel-hub)** — Tested and reviewed `fieldmar`'s PRs on POCO M3 Pro 5G.
+- **[Aryan Sinha (techyminati)](https://github.com/techyminati)** — Unified `android_vendor_mediatek_ims` package for Android 16+.
+- **[VoltageOS](https://github.com/VoltageOS)** & **[LineageOS](https://github.com/LineageOS)** — Base ROM, frameworks, and MediaTek common HALs.
+- **[sksalapur](https://github.com/sksalapur)** — VoltageOS 17 (`cp2a`) bring-up, APatch/KALLSYMS_ALL + recovery touch kernel adaptation, recovery DRM fix, 5G NR SA boot helper, SIM hotswap fix, `AppOpHistoricalRegistry` fix, `MiRemote` integration, and MIUI 14 Camera Android 17 port.
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE). Two files under `prebuilt/` are not covered
-by it:
+Apache-2.0, see [LICENSE](LICENSE). Two files under `prebuilt/` are not covered by it:
 
-- `prebuilt/dtbo.img` is Xiaomi's factory device tree overlay, shipped byte for
-  byte because the published kernel sources do not contain what it is built
-  from.
-- `prebuilt/dtb/camellia.dtb` is GPL-2.0-only, compiled from the kernel device
-  tree sources published in the kernel repository above.
+- `prebuilt/dtbo.img` is Xiaomi's factory device tree overlay, shipped byte-for-byte because published kernel sources do not include its `.dts` overlay.
+- `prebuilt/dtb/camellia.dtb` is GPL-2.0-only, compiled from the kernel repository.
 
-Configuration files taken from the stock vendor image — the audio, media,
-thermal and regional property files under `configs/` — remain the property of
-Xiaomi and MediaTek and are redistributed unmodified.
+Proprietary configuration files under `configs/` and `prebuilt/apps/MiRemote/MiRemote.apk` remain the property of Xiaomi / MediaTek and are redistributed unmodified from stock MIUI.

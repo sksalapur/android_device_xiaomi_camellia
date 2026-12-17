@@ -1,4 +1,6 @@
-# Patches to shared LineageOS repositories
+# Patches to shared LineageOS / VoltageOS repositories
+
+> **VoltageOS 17 (`sksalapur/voltage-17`) note:** All patches listed below are **already pre-applied** in the forked `sksalapur/*` repositories (`revision="voltage-17"`) referenced by `.repo/local_manifests/camellia.xml`, alongside an additional `minui` DRM guard in `bootable/recovery` (`85bcd136`) and `SimpleDeviceConfig` `AppOpHistoricalRegistry` fix in `vendor/voltage`. You do **not** need to re-apply them manually when syncing the `voltage-17` local manifest.
 
 These are **not** part of the device tree. They modify repositories the
 LineageOS manifest already provides, so a buildbot build from the stock manifest
