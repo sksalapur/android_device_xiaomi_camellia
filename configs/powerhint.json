@@ -141,11 +141,6 @@
       "Node": "UclampTAMin",
       "Duration": 0,
       "Value": "100"
-    },
-    {
-      "PowerHint": "EXPENSIVE_RENDERING",
-      "Type": "EndHint",
-      "Value": "INTERACTION"
     }
   ]
 }

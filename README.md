@@ -56,6 +56,10 @@ On top of `cristidclxvi`'s `lineage-24.0` bring-up, this branch (`voltage-17`) a
   - Added `mtk_5g_sa` boot helper (`5g_init/`, SELinux `mtk_5g_sa.te` & `file_contexts`) querying/setting `AT+E5GOPT=7` at boot so Jio True5G / NR SA attaches reliably without manual `*#*#4636#*#*` toggles.
 - **SIM Hot-Swap Support:**
   - Enabled `<bool name="config_hotswapCapable">true</bool>` in `FrameworksResOverlayCamellia` so inserting a SIM tray does not trigger a spurious reboot prompt.
+- **Quick Settings Blur, SurfaceFlinger & PowerHAL Tuning (`system.prop`, `vendor.prop`, `configs/powerhint.json`):**
+  - Tuned `RenderEngine` blur for the dual-core Mali-G57 MC2 (`persist.debug.renderengine.blur_low_end=true`, `blur_input_scale=0.125`, `blur_max_passes=2`).
+  - Disabled GPU/SurfaceFlinger backpressure stalls (`debug.sf.disable_backpressure=1`, `debug.sf.enable_gl_backpressure=0`) and tuned 90 Hz `SurfaceFlinger` vsync phase offsets (`-2500000` SF / `-4000000` App).
+  - Removed `EndHint INTERACTION` from `EXPENSIVE_RENDERING` in `configs/powerhint.json` so touch/interaction boosts are not cancelled during blur rendering.
 - **Prebuilt ConsumerIR App (`MiRemote`):**
   - Included unprivileged prebuilt `MiRemote` (`prebuilt/apps/MiRemote/`) because Play Store marks older MIUI IR apps incompatible on Android 17.
 - **MIUI 14 Camera + Aperture Dual Support:**
@@ -84,7 +88,6 @@ On top of `cristidclxvi`'s `lineage-24.0` bring-up, this branch (`voltage-17`) a
 
 ### Minor Known Behaviors
 - **Double-Tap-to-Wake right after Double-Tap-to-Sleep:** Waiting ~0.6 s after the screen goes off allows DT2W to trigger reliably; tapping within the first ~0.55 s lands inside Android's 400 ms `ColorFade` screen-off transition + panel `120 ms` sleep + `nvt_ts_tp_suspend()` (`0x13`) settle window before wakeup gestures arm.
-- **QS Pulldown Live Blur:** VoltageOS enables live cross-window/shade blur (`TARGET_ENABLE_BLUR=true`) on the dual-core Mali-G57 MC2 at 90 Hz; fast repeated pulls can occasionally drop frames if GPU composition stalls (`debug.sf.enable_gl_backpressure=1`).
 
 ---
 
@@ -138,7 +141,7 @@ This port stands directly on the shoulders of the camellia, dm700-devs, LineageO
 - **[kasowskipawel-hub](https://github.com/kasowskipawel-hub)** — Tested and reviewed `fieldmar`'s PRs on POCO M3 Pro 5G.
 - **[Aryan Sinha (techyminati)](https://github.com/techyminati)** — Unified `android_vendor_mediatek_ims` package for Android 16+.
 - **[VoltageOS](https://github.com/VoltageOS)** & **[LineageOS](https://github.com/LineageOS)** — Base ROM, frameworks, and MediaTek common HALs.
-- **[sksalapur](https://github.com/sksalapur)** — VoltageOS 17 (`cp2a`) bring-up, APatch/KALLSYMS_ALL + recovery touch kernel adaptation, recovery DRM fix, 5G NR SA boot helper, SIM hotswap fix, `AppOpHistoricalRegistry` fix, `MiRemote` integration, and MIUI 14 Camera Android 17 port.
+- **[sksalapur](https://github.com/sksalapur)** — VoltageOS 17 (`cp2a`) bring-up, APatch/KALLSYMS_ALL + recovery touch kernel adaptation, recovery DRM fix, 5G NR SA boot helper, SIM hotswap fix, `QS` blur/SurfaceFlinger/PowerHAL tuning, `AppOpHistoricalRegistry` fix, `MiRemote` integration, and MIUI 14 Camera Android 17 port.
 
 ## License
 
