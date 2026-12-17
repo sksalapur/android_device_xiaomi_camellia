@@ -394,6 +394,17 @@ $(call inherit-product, vendor/xiaomi/camellia/camellia-vendor.mk)
 PRODUCT_VENDOR_PROPERTIES += \
     vendor.usb.controller=musb-hdrc
 
+# Ensure 5G NR Standalone (E5GOPT SA bit) is enabled at boot on fresh NVRAM
+PRODUCT_PACKAGES += \
+    mtk_5g_sa
+
+# Unprivileged prebuilt apps
+PRODUCT_PACKAGES += \
+    MiRemote
+
 # LiveDisplay sysfs backend (provides Outdoor mode / HBM)
 PRODUCT_PACKAGES += \
     vendor.lineage.livedisplay-service.sysfs
+
+# MIUI 14 Camera
+$(call inherit-product-if-exists, device/xiaomi/miuicamera-camellia/device.mk)

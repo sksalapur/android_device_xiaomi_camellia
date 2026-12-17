@@ -154,6 +154,7 @@ ENABLE_VENDOR_RIL_SERVICE := true
 include device/voltage/sepolicy/libion/sepolicy.mk
 include device/mediatek/sepolicy_vndr/SEPolicy.mk
 BOARD_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+-include device/xiaomi/miuicamera-camellia/BoardConfig.mk
 
 # Security patch - must match the SPL of the shipped vendor blobs, which come
 # from stock MIUI 14 V14.0.6.0.TKSMIXM (ro.vendor.build.security_patch=2023-09-01).

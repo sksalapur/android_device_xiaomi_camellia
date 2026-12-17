@@ -1,0 +1,12 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app_import {
+    name: "MiRemote",
+    apk: "MiRemote.apk",
+    default_dev_cert: true,
+    product_specific: true,
+    enforce_uses_libs: false,
+}
