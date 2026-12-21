@@ -15,7 +15,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
 
 PRODUCT_PACKAGES += \
     com.android.hardware.boot \
-    android.hardware.boot-service.default_recovery
+    android.hardware.boot-service.default_recovery \
+    fastbootd \
+    android.hardware.fastboot-service.example_recovery
 
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \
@@ -288,6 +290,13 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.recovery.mt6833.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.mt6833.rc
+
+# FLUX 6.6 ramdisk modules and touch firmwares (boot.img carries recovery ramdisk).
+ifneq ($(wildcard $(LOCAL_PATH)/prebuilt/flux-6.6/modules/modules.load),)
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/prebuilt/flux-6.6/modules,$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules) \
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/prebuilt/flux-6.6/firmware,$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware)
+endif
 
 # Runtime Resource (RRO) Overlays
 PRODUCT_ENFORCE_RRO_TARGETS := *

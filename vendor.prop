@@ -272,9 +272,11 @@ ro.vendor.wifi.sap.interface=ap0
 ro.vendor.wlan.chrdev=wmt_chrdev_wifi
 ro.vendor.wlan.gen=gen4m
 
-# ZRAM writeback
-# zram writeback tunables omitted on purpose: CONFIG_ZRAM_WRITEBACK is not
-# set, so the idle/writeback sysfs nodes these drive do not exist.
+# ZRAM writeback & multi-comp
+# Enabled on the FLUX 6.6 kernel (CONFIG_ZRAM_WRITEBACK,
+# CONFIG_ZRAM_MEMORY_TRACKING, CONFIG_ZRAM_MULTI_COMP, CONFIG_CRYPTO_ZSTD):
+# lz4 handles latency-sensitive primary compression while zstd handles idle
+# recompression via init.mt6833.power.rc.
 
 # ---------------------------------------------------------------------------
 # Hardware capability flags recovered from the stock vendor build.prop

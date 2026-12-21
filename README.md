@@ -64,8 +64,9 @@ On top of `cristidclxvi`'s `lineage-24.0` bring-up, this branch (`voltage-17`) a
   - Included unprivileged prebuilt `MiRemote` (`prebuilt/apps/MiRemote/`) because Play Store marks older MIUI IR apps incompatible on Android 17.
 - **MIUI 14 Camera + Aperture Dual Support:**
   - Integrated [android_device_xiaomi_miuicamera-camellia](https://github.com/sksalapur/android_device_xiaomi_miuicamera-camellia) (`MiuiCamera` APK + JNI/ISPHAL fixes) alongside LineageOS `Aperture` (with `ApertureOverlayCamellia` unlocking macro/auxiliary lenses).
-- **Kernel & Recovery Additions (in companion `kernel/xiaomi/camellia` & `bootable/recovery`):**
-  - Enabled `CONFIG_KALLSYMS_ALL=y` + 4.14 APatch/KernelPatch compatibility in defconfig.
+- **Kernel & Recovery Additions (in companion `kernel/xiaomi/camellia`, `sksalapur/kernel_xiaomi_mt6833`, & `bootable/recovery`):**
+  - Integrated **`FLUX` 6.6** (`6.6.30-Flux`, `TARGET_FORCE_PREBUILT_KERNEL` from `prebuilt/flux-6.6/` when staged, falling back cleanly to 4.14 otherwise) with `HZ=300`, `BBR`/`FQ`/`CAKE`, `lz4` + idle `zstd` multi-comp ZRAM (`init.mt6833.power.rc`, `vendor.prop`), `sugov_ext`/`scheduler`/`powerhal_cpu_ctrl`/`mtk_ioctl_powerhal` (`276` ramdisk modules + 5 touch firmwares), `fast_charge` & `battery-manager/power_supply/battery/charge_enabled` (`sysfs_charge_control`), and `/proc/perfmgr_powerhal` SELinux + `allowxperm` rules for `AdpfMtkBridge`.
+  - Bundled `fastbootd` + `android.hardware.fastboot-service.example_recovery` in recovery-as-boot `boot.img` so `adb reboot fastboot` works safely.
   - Enabled recovery touchscreen support for Novatek/FocalTech panels and fixed `minui` DRM connector/CRTC handling in `bootable/recovery`.
 
 ---
@@ -141,7 +142,9 @@ This port stands directly on the shoulders of the camellia, dm700-devs, LineageO
 - **[kasowskipawel-hub](https://github.com/kasowskipawel-hub)** — Tested and reviewed `fieldmar`'s PRs on POCO M3 Pro 5G.
 - **[Aryan Sinha (techyminati)](https://github.com/techyminati)** — Unified `android_vendor_mediatek_ims` package for Android 16+.
 - **[VoltageOS](https://github.com/VoltageOS)** & **[LineageOS](https://github.com/LineageOS)** — Base ROM, frameworks, and MediaTek common HALs.
-- **[sksalapur](https://github.com/sksalapur)** — VoltageOS 17 (`cp2a`) bring-up, APatch/KALLSYMS_ALL + recovery touch kernel adaptation, recovery DRM fix, 5G NR SA boot helper, SIM hotswap fix, `QS` blur/SurfaceFlinger/PowerHAL tuning, `AppOpHistoricalRegistry` fix, `MiRemote` integration, and MIUI 14 Camera Android 17 port.
+- **[SantiPT007](https://github.com/SantiPT007)** & **[_aLpHa](https://github.com/aLpHa-Git-69/kernel_xiaomi_mt6833_66)** — Linux 6.6 (`android15-6.6`) MT6833 kernel port (`camellia-6.6-r2.0`) powering `FLUX`.
+- **[tiann & KernelSU contributors](https://github.com/tiann/KernelSU)** — Official upstream KernelSU (`v3.3.2`) for the optional `FLUX-KSU` variant.
+- **[sksalapur](https://github.com/sksalapur)** — VoltageOS 17 (`cp2a`) bring-up, `FLUX` 6.6 integration & `fastbootd` packaging, APatch/KALLSYMS_ALL + recovery touch kernel adaptation, recovery DRM fix, 5G NR SA boot helper, SIM hotswap fix, `QS` blur/SurfaceFlinger/PowerHAL tuning, `AppOpHistoricalRegistry` fix, `MiRemote` integration, and MIUI 14 Camera Android 17 port.
 
 ## License
 

@@ -1,3 +1,12 @@
 allow hal_power_default input_device:dir r_dir_perms;
 allow hal_power_default input_device:chr_file rw_file_perms;
 allow hal_power_default sysfs_gpu:file rw_file_perms;
+allow hal_power_default sysfs_dvfsrc_dbg:dir r_dir_perms;
+allow hal_power_default sysfs_dvfsrc_dbg:file rw_file_perms;
+allow hal_power_default proc_perfmgr:dir r_dir_perms;
+allow hal_power_default proc_perfmgr:file rw_file_perms;
+allowxperm hal_power_default proc_perfmgr:file ioctl {
+    POWERHAL_SET_ADPF_DATA
+    POWERHAL_GET_ADPF_DATA
+    DSU_CCI_SPORT_MODE
+};
