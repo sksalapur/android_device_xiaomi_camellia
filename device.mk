@@ -75,10 +75,16 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.ir-service.example
 
-# Cgroup
+# Cgroup (legacy 4.14 schedtune only; FLUX 6.6 overrides task_profiles_30.json
+# back to cpu/uclamp because ro.product.first_api_level=30 loads stune rules)
+ifeq ($(wildcard $(LOCAL_PATH)/prebuilt/flux-6.6/Image.gz),)
 PRODUCT_COPY_FILES += \
     system/core/libprocessgroup/profiles/cgroups_30.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
     $(LOCAL_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
+else
+PRODUCT_COPY_FILES += \
+    system/core/libprocessgroup/profiles/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
+endif
 
 # Display
 PRODUCT_PACKAGES += \
