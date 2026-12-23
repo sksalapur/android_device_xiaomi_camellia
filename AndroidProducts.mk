@@ -6,9 +6,9 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/voltage_camellia.mk
+    $(LOCAL_DIR)/infinity_camellia.mk
 
 COMMON_LUNCH_CHOICES := \
-    voltage_camellia-cp2a-user \
-    voltage_camellia-cp2a-userdebug \
-    voltage_camellia-cp2a-eng
+    infinity_camellia-cp2a-user \
+    infinity_camellia-cp2a-userdebug \
+    infinity_camellia-cp2a-eng

@@ -311,14 +311,22 @@ PRODUCT_PACKAGES += \
     CamelliaDefaults \
     CarrierConfigOverlayCamellia \
     FrameworksResOverlayCamellia \
+    LineageSDKOverlayCamellia \
     SettingsOverlayCamellia \
     SettingsProviderOverlayCamellia \
     SystemUIOverlayCamellia \
     TelephonyOverlayCamellia \
     TetheringConfigOverlayCamellia \
     Updater \
-    UpdaterOverlayCamellia \
     WifiOverlayCamellia
+
+ifeq ($(WITH_GAPPS),true)
+PRODUCT_PACKAGES += \
+    UpdaterOverlayCamelliaGapps
+else
+PRODUCT_PACKAGES += \
+    UpdaterOverlayCamelliaVanilla
+endif
 
 # Sensors
 PRODUCT_PACKAGES += \
@@ -350,7 +358,7 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/pixel/pixelstats \
     hardware/google/pixel/power-libperfmgr \
     hardware/google/pixel/thermal \
-    hardware/voltage/interfaces/power-libperfmgr \
+    hardware/lineage/interfaces/power-libperfmgr \
     hardware/mediatek \
     hardware/mediatek/libmtkperf_client \
     hardware/xiaomi

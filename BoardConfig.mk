@@ -125,7 +125,7 @@ BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 # PRODUCT_VIRTUAL_AB_OTA devices (we are one: misc_info virtual_ab=true), which
 # reserves 1188036608 instead of 1957691392 and returns ~734 MB to super.
 # Overriding it to false here also defeated the `?=` in that file.
--include vendor/voltage/config/BoardConfigReservedSize.mk
+-include vendor/infinity/config/BoardConfigReservedSize.mk
 
 TARGET_COPY_OUT_SYSTEM_EXT := system_ext
 TARGET_COPY_OUT_PRODUCT := product
@@ -152,7 +152,7 @@ TARGET_USERIMAGES_USE_F2FS := true
 ENABLE_VENDOR_RIL_SERVICE := true
 
 # SELinux (inherit common MTK vendor policies + our device-specific rules)
-include device/voltage/sepolicy/libion/sepolicy.mk
+include device/lineage/sepolicy/libion/sepolicy.mk
 include device/mediatek/sepolicy_vndr/SEPolicy.mk
 BOARD_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 -include device/xiaomi/miuicamera-camellia/BoardConfig.mk
