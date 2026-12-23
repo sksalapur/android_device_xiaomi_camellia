@@ -45,6 +45,17 @@ One unified build supports all five models. Touchscreen drivers (`NT36672C` / `F
 
 ---
 
+## Highlights vs. Upstream LineageOS 24.0 (`cristidclxvi`)
+
+Compared to [`cristidclxvi`](https://github.com/cristidclxvi)'s upstream LineageOS 24.0 trees, this VoltageOS 17 branch stands out with:
+
+- **MIUI 14 Camera (`MiuiCamera`) + `Aperture`** — full stock camera integration (`48 MP`, front, macro, portrait, `120 fps` `HSR_120`) alongside `Aperture` (`ApertureOverlayCamellia`).
+- **Prebuilt `MiRemote`** — working IR blaster app pre-installed for Android 17.
+- **5G NR Standalone (SA) Fix (`mtk_5g_sa`)** — boot-time `AT+E5GOPT=7` + `config_telephony5gStandalone=true` (verified live on Jio True5G NR SA Band 78) plus `config_hotswapCapable=true`.
+- **Working Touch in AOSP / VoltageOS Recovery** — Novatek `NT36672C`/`NT36672D` & FocalTech `FT8722` recovery touch (`c4f935356` on `FLUX` 6.6 with 5 touch firmwares; `c88153013f53` on 4.14) plus the `minui` DRM null-guard fix (`85bcd136` in `bootable/recovery`).
+
+---
+
 ## VoltageOS 17 Additions (`sksalapur`)
 
 On top of `cristidclxvi`'s `lineage-24.0` bring-up, this branch (`voltage-17`) adds:
@@ -72,7 +83,7 @@ On top of `cristidclxvi`'s `lineage-24.0` bring-up, this branch (`voltage-17`) a
     - Added `ADPF_DEFAULT` `AdpfConfig` to `configs/powerhint.json` and granted `hal_power_default` `mlstrustedsubject`, `sys_nice`, and `process setsched` (`appdomain`, `system_server`, `surfaceflinger`) so `sched_setattr` `uclamp` boosting works under SELinux MLS (`0` `EPERM`/`EACCES`).
     - Overrode `task_profiles_30.json` with system `task_profiles.json` on `FLUX` 6.6 (so processes join `/dev/cpuctl/*` instead of missing `/dev/stune/*`, restoring live `top-app/cpu.uclamp.min` `40.00 ↔ 0.00` boosting) and removed dead `/dev/stune` writes from `init.mt6833.power.rc`.
     - Added `battery-manager/power_supply/battery charge_enabled 0664 system system` in `ueventd.mtk.rc` (`0` `LineageHealth` errors) and labeled 6.6 `mt6360-chg.1.auto/power_supply` (`sysfs_batteryinfo`, `0` `hal_health_default` AVCs) + `11e01000.i2c` wakeup nodes (`sysfs_wakeup`) in `genfs_contexts`.
-  - **Verified `FLUX v1.1` (`v6.4-20261223-1259`, `6.6.30-Flux-v1.1-gfb59084c4438`, `Enforcing`):** `Image` `31M → 29M` (`29,669,888 B`), SystemUI jank **`15.75% → 5.19%`** (legacy `36.42% → 14.99%`), p50 **`14 → 10 ms`**, p95 **`57 → 34 ms`**, GPU `4950ms` stalls **`102 → 52`** (`18` post-flash), Settings cold launch avg **`453 ms`** (vs `497 ms`), exact KTD3136 backlight (`569 → 0x2c6`, `1024 → 0x2e6`, `2047 → 0x7ff`), live USB RNDIS tethering (`0%` loss), live QC2 `9V` (`ac/VOLTAGE_MAX=9000000`, `fast_charge=0` drops `9.05V → 4.86V`), true bypass (`-3.6 mA`), `CHARGE_FULL=4.90 Ah`, `s2idle` deep sleep (`~0.23–0.34%/hr` idle drain), OTG fan + sleep USB fix (`host-suspend-disable;`), recovery + touch verified, `0` crashes/ANRs/AVCs. See [`sksalapur/kernel_xiaomi_mt6833`](https://github.com/sksalapur/kernel_xiaomi_mt6833) for full plain-English 4.14 vs. 6.6 comparison and root instructions.
+  - **Verified `FLUX v1.1` (`v6.4-20261223-1654`, `6.6.30-Flux-v1.1-gfb59084c4438`, `Enforcing`):** `Image` `31M → 29M` (`29,669,888 B`), SystemUI jank **`15.75% → 5.19%`** (legacy `36.42% → 14.99%`), p50 **`14 → 10 ms`**, p95 **`57 → 34 ms`**, GPU `4950ms` stalls **`102 → 52`** (`18` post-flash), Settings cold launch avg **`453 ms`** (vs `497 ms`), exact KTD3136 backlight (`569 → 0x2c6`, `1024 → 0x2e6`, `2047 → 0x7ff`), fixed `0–255` auto-brightness curve (`FrameworksResOverlayCamellia`, no longer clamped to `100%` at `8 lux`), live USB RNDIS tethering (`0%` loss), live QC2 `9V` (`ac/VOLTAGE_MAX=9000000`, `fast_charge=0` drops `9.05V → 4.86V`), true bypass (`-3.6 mA`), `CHARGE_FULL=4.90 Ah`, `s2idle` deep sleep (`~0.23–0.34%/hr` idle drain), OTG fan + sleep USB fix (`host-suspend-disable;`), GitHub-hosted OTA updates (`Updater` + `UpdaterOverlayCamellia`), default `0.6x` animations (`SettingsProviderOverlayCamellia` + `CamelliaDefaults`), default `GrapheneOS Apple proxy` (`network_location=2`), dead `init` & FP `dontaudit` cleanup, recovery + touch verified, `0` crashes/ANRs/AVCs. See [`sksalapur/kernel_xiaomi_mt6833`](https://github.com/sksalapur/kernel_xiaomi_mt6833) for full plain-English 4.14 vs. 6.6 comparison and root instructions.
   - Bundled `fastbootd` + `android.hardware.fastboot-service.example_recovery` in recovery-as-boot `boot.img` so `adb reboot fastboot` works safely.
   - Enabled recovery touchscreen support for Novatek/FocalTech panels and fixed `minui` DRM connector/CRTC handling in `bootable/recovery`.
 

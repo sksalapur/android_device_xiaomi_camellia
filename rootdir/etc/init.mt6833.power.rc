@@ -17,8 +17,6 @@ on init
     write /dev/cpuset/top-app/cpus 0-7
 
     # boot time fs tune
-    write /sys/block/mmcblk0/queue/iostats 0
-    write /sys/block/mmcblk0/queue/nr_requests 256
     write /sys/block/sdc/queue/iostats 0
     write /sys/block/sdc/queue/nr_requests 256
 
@@ -44,8 +42,6 @@ on property:sys.boot_completed=1
     swapon_all /vendor/etc/fstab.mt6833
 
     # We should adjust the setting upon boot_complete
-    write /sys/block/mmcblk0/queue/iostats 1
-    write /sys/block/mmcblk0/queue/nr_requests 128
     write /sys/block/sdc/queue/iostats 1
     write /sys/block/sdc/queue/nr_requests 128
 
@@ -63,3 +59,7 @@ on property:sys.boot_completed=1
 
     # Enable PowerHAL hint processing
     setprop vendor.powerhal.init 1
+
+on property:sys.boot_completed=1 && property:persist.vendor.camellia.netloc_v2=
+    exec u:r:shell:s0 shell shell -- /system/bin/sh -c "if /system/bin/settings get global network_location | /system/bin/grep -Fx -e 0 -e null >/dev/null; then /system/bin/settings put global network_location 2; fi"
+    setprop persist.vendor.camellia.netloc_v2 1

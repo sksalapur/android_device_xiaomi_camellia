@@ -308,12 +308,16 @@ endif
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
 PRODUCT_PACKAGES += \
+    CamelliaDefaults \
     CarrierConfigOverlayCamellia \
     FrameworksResOverlayCamellia \
     SettingsOverlayCamellia \
+    SettingsProviderOverlayCamellia \
     SystemUIOverlayCamellia \
     TelephonyOverlayCamellia \
     TetheringConfigOverlayCamellia \
+    Updater \
+    UpdaterOverlayCamellia \
     WifiOverlayCamellia
 
 # Sensors
