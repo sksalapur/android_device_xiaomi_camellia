@@ -9,6 +9,6 @@ PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/infinity_camellia.mk
 
 COMMON_LUNCH_CHOICES := \
-    infinity_camellia-cp2a-user \
-    infinity_camellia-cp2a-userdebug \
-    infinity_camellia-cp2a-eng
+    infinity_camellia-user \
+    infinity_camellia-userdebug \
+    infinity_camellia-eng
