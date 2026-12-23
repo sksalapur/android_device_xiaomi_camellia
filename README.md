@@ -45,7 +45,9 @@ One unified build supports all five models. Touchscreen drivers (`NT36672C` / `F
 
 ---
 
-## Key Highlights
+## Key Highlights *(Included Since Initial Release)*
+
+Core device features built into every release on this branch:
 
 - **MIUI 14 Camera (`MiuiCamera`) + `Aperture`** — full stock camera integration (`48 MP`, front, macro, portrait, `120 fps` `HSR_120`) alongside `Aperture` (`ApertureOverlayCamellia`).
 - **Prebuilt `MiRemote`** — working IR blaster app pre-installed for Android 17.
