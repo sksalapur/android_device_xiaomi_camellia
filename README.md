@@ -45,14 +45,12 @@ One unified build supports all five models. Touchscreen drivers (`NT36672C` / `F
 
 ---
 
-## Highlights vs. Upstream LineageOS 24.0 (`cristidclxvi`)
-
-Compared to [`cristidclxvi`](https://github.com/cristidclxvi)'s upstream LineageOS 24.0 trees, this VoltageOS 17 branch stands out with:
+## Key Highlights
 
 - **MIUI 14 Camera (`MiuiCamera`) + `Aperture`** — full stock camera integration (`48 MP`, front, macro, portrait, `120 fps` `HSR_120`) alongside `Aperture` (`ApertureOverlayCamellia`).
 - **Prebuilt `MiRemote`** — working IR blaster app pre-installed for Android 17.
-- **5G NR Standalone (SA) Fix (`mtk_5g_sa`)** — boot-time `AT+E5GOPT=7` + `config_telephony5gStandalone=true` (verified live on Jio True5G NR SA Band 78) plus `config_hotswapCapable=true`.
-- **Working Touch in AOSP / VoltageOS Recovery** — Novatek `NT36672C`/`NT36672D` & FocalTech `FT8722` recovery touch (`c4f935356` on `FLUX` 6.6 with 5 touch firmwares; `c88153013f53` on 4.14) plus the `minui` DRM null-guard fix (`85bcd136` in `bootable/recovery`).
+- **5G NR Standalone (SA) Support (`mtk_5g_sa`)** — boot-time `AT+E5GOPT=7` + `config_telephony5gStandalone=true` (verified live on Jio True5G NR SA Band 78) plus `config_hotswapCapable=true`.
+- **Touchscreen Support in AOSP / VoltageOS Recovery** — Novatek `NT36672C`/`NT36672D` & FocalTech `FT8722` recovery touch (`c4f935356` on `FLUX` 6.6 with 5 touch firmwares; `c88153013f53` on 4.14) plus the `minui` DRM null-guard fix (`85bcd136` in `bootable/recovery`).
 
 ---
 
