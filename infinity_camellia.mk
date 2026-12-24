@@ -19,6 +19,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 WITH_GAPPS ?= true
 INFINITY_BUILD_TYPE := UNOFFICIAL
 INFINITY_MAINTAINER := sksalapur
+INFINITY_MOD_VERSION := 4.3
 
 # Inherit from device makefile.
 $(call inherit-product, device/xiaomi/camellia/device.mk)
@@ -34,10 +35,6 @@ PRODUCT_BRAND := Redmi
 PRODUCT_MODEL := M2103K19C
 
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
-
-PRODUCT_SYSTEM_PROPERTIES += \
-    ro.infinity.soc="MediaTek Dimensity 700 (MT6833)" \
-    ro.infinity.camera="48MP + 2MP + 2MP / 8MP"
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc="camellia-user 13 TP1A.220624.014 V14.0.6.0.TKSMIXM release-keys" \

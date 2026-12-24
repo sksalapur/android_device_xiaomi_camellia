@@ -29,6 +29,8 @@ genfscon sysfs /devices/platform/11e01000.i2c/i2c-5/5-0034/wakeup/              
 genfscon sysfs /devices/platform/11e01000.i2c/i2c-5/5-0034/mt6360-chg.1.auto/wakeup/     u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/11e01000.i2c/i2c-5/5-0034/mt6360-chg.1.auto/power_supply/primary_chg/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/11e02000.i2c7/i2c-7/7-0008/wakeup                       u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/10027000.spmi/spmi-0/0-03/wakeup/wakeup                 u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/virtual/input/input0/wakeup                                      u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/virtual/input/input2/wakeup                                      u:object_r:sysfs_wakeup:s0
 # system_suspend reads name/active_count/total_time_ms/max_time_ms/
 # last_change_ms on every wakeup source to attribute wakeups. These two were

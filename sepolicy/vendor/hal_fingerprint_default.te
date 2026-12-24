@@ -17,4 +17,6 @@ dontaudit hal_fingerprint_default mtee_trusty_file:dir search;
 dontaudit hal_fingerprint_default sysfs_rtc:dir search;
 dontaudit hal_fingerprint_default sysfs_dvfsrc_dbg:dir search;
 dontaudit hal_fingerprint_default system_prop:property_service set;
+dontaudit hal_fingerprint_default system_prop:file read;
 dontaudit hal_fingerprint_default default_prop:file read;
+dontaudit hal_fingerprint_default rootfs:dir read;

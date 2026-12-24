@@ -15,8 +15,8 @@ import android.util.Log;
 public class BootReceiver extends BroadcastReceiver {
     private static final String TAG = "CamelliaDefaults";
     private static final String PREFS = "defaults_state";
-    private static final String KEY_APPLIED = "applied_v1";
-    private static final float DEFAULT_ANIM_SCALE = 0.6f;
+    private static final String KEY_APPLIED = "applied_v2";
+    private static final float DEFAULT_ANIM_SCALE = 0.5f;
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -38,7 +38,7 @@ public class BootReceiver extends BroadcastReceiver {
 
     private static void setAnimScaleIfDefault(ContentResolver cr, String key) {
         float cur = Settings.Global.getFloat(cr, key, -1.0f);
-        if (cur < 0.0f || Math.abs(cur - 1.0f) < 0.001f) {
+        if (cur < 0.0f || Math.abs(cur - 1.0f) < 0.001f || Math.abs(cur - 0.6f) < 0.001f) {
             Settings.Global.putFloat(cr, key, DEFAULT_ANIM_SCALE);
             Log.i(TAG, "Defaulted " + key + " to " + DEFAULT_ANIM_SCALE);
         }

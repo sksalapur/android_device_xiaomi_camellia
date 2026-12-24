@@ -65,3 +65,8 @@ ro.fm.fake_chan_3=10750 -205
 persist.debug.renderengine.blur_low_end=true
 persist.debug.renderengine.blur_input_scale=0.125
 persist.debug.renderengine.blur_max_passes=2
+
+# Project Infinity X About Phone
+ro.infinity.codename=camellia
+ro.infinity.soc=MediaTek Dimensity 700 (MT6833)
+ro.infinity.camera=48MP + 2MP + 2MP / 8MP
