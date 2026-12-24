@@ -133,6 +133,7 @@ For deep hardware/kernel/bring-up notes, see [docs/NOTES.md](docs/NOTES.md), [do
 | Manifest & Release Hub | [sksalapur/voltage_camellia](https://github.com/sksalapur/voltage_camellia) | `voltage-17` |
 | `device/xiaomi/camellia` | [sksalapur/android_device_xiaomi_camellia](https://github.com/sksalapur/android_device_xiaomi_camellia) | `voltage-17` |
 | `device/xiaomi/miuicamera-camellia` | [sksalapur/android_device_xiaomi_miuicamera-camellia](https://github.com/sksalapur/android_device_xiaomi_miuicamera-camellia) | `voltage-17` |
+| `kernel_camellia_6.6` *(prebuilt `FLUX` 6.6)* | [sksalapur/kernel_xiaomi_mt6833](https://github.com/sksalapur/kernel_xiaomi_mt6833) | `camellia-6.6` |
 | `kernel/xiaomi/camellia` | [sksalapur/android_kernel_xiaomi_camellia](https://github.com/sksalapur/android_kernel_xiaomi_camellia) | `voltage-17` |
 | `kernel/xiaomi/vendor` | [sksalapur/android_kernel_modules_xiaomi_camellia](https://github.com/sksalapur/android_kernel_modules_xiaomi_camellia) | `voltage-17` |
 | `vendor/mediatek/ims` | [sksalapur/android_vendor_mediatek_ims](https://github.com/sksalapur/android_vendor_mediatek_ims) | `voltage-17` |
