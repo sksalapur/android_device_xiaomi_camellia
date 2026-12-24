@@ -24,6 +24,7 @@ bluetooth.profile.sap.server.enabled=true
 ro.vendor.bt.platform=connac1x
 ro.vendor.mtk.bt_sap_enable=true
 vendor.bluetooth.ldac.abr=true
+persist.bluetooth.a2dp_aac.vbr_supported=true
 
 # Camera
 camera.disable_zsl_mode=1
