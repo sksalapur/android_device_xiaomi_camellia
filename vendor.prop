@@ -253,6 +253,9 @@ debug.sf.treat_170m_as_sRGB=1
 ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
 ro.surface_flinger.max_frame_buffer_acquired_buffers=3
 ro.surface_flinger.primary_display_orientation=ORIENTATION_0
+# Enable protected EGL RenderEngine context for live blur over Widevine L1
+# video. Paired with ueventd.mtk.rc (0660 system:system on /dev/dma_heap/mtk_*_region*)
+# and the mProtectedTextureCache patch in frameworks/native (SkiaRenderEngine).
 ro.surface_flinger.protected_contents=true
 ro.surface_flinger.set_touch_timer_ms=3000
 ro.surface_flinger.supports_background_blur=1

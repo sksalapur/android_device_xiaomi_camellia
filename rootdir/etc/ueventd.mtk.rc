@@ -187,3 +187,13 @@
 
 # Fast charge, same HAL and same reasoning as charge_enabled above.
 /sys/devices/platform/charger                        fast_charge      0664  system   system
+
+# Protected DMA-BUF heaps for Widevine L1 (SVP_ON_MTEE) and RenderEngine
+# protected GPU blur (SurfaceFlinger, allocator, composer, vpud, c2, camera,
+# and widevine all run as uid/gid/group system). SELinux already grants access;
+# without this rule nodes default to 0600 root:root and libGLES_mali fails over
+# to legacy ION ("No ion heap of name mtk_svp_region exists").
+/dev/dma_heap/mtk_svp_region         0660   system     system
+/dev/dma_heap/mtk_svp_region-aligned 0660   system     system
+/dev/dma_heap/mtk_prot_region        0660   system     system
+/dev/dma_heap/mtk_prot_region-aligned 0660  system     system

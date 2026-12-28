@@ -1,0 +1,279 @@
+From 8dee51ffb301f6b3393243d90b8729465f9da262 Mon Sep 17 00:00:00 2001
+From: sksalapur <sksalapur@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 10:35:52 +0530
+Subject: [PATCH] renderengine: cache protected-context textures and reuse
+ unchanged DRM frames
+
+When ro.surface_flinger.protected_contents=true, AOSP skips
+mapExternalTextureBuffer() and mTextureCache lookups for protected
+buffers and while isProtected() is active, forcing GaneshBackendTexture
+to recreate EGLImage and vendor GPUAUX conversion buffers every frame
+during blurred overlays (e.g., Quick Settings over Widevine L1 video).
+In addition, AutoBackendTexture::makeImage() unconditionally calls
+mUpdateProc (bltStream2.invalidate()) on every 90 Hz SurfaceFlinger draw
+even when a 24 fps protected video buffer's frameNumber has not changed.
+
+1. Track GPU-sampleable buffers mapped as protected or while
+   isProtected() is active in mGraphicBufferExternalRefs (zero GPU work
+   at map time) and lazily store protected-context wrappers for both
+   input and output buffers in a dedicated mProtectedTextureCache. Each
+   cache entry is created and destroyed strictly in the EGL context that
+   owns it (no cross-context sharing on Mali drivers).
+2. Add AutoBackendTexture::makeOrReuseImage(frameNumber, ...) for
+   protected video buffers so unchanged frames skip redundant
+   mUpdateProc / bltStream2.invalidate() conversions.
+
+Verified live on Redmi Note 10T 5G (M2103K19I, Mali-G57 MC2, Widevine L1,
+KawaseDualFilterV2, blur_input_scale=0.125, blur_max_passes=2):
+- Per-swipe vendor GPUAUX alloc/free drops from 52/53 to 0/0.
+- GaneshBackendTexture drops from 517 (563 ms) to 16 (13.5 ms, -97.6%).
+- bltStream2.invalidate() drops from 171 (959 ms) to 99 (574 ms, -42%,
+  exact 24 fps video rate).
+- QS swipe over Endgame improves from ~19-24 fps (unpatched) ->
+  ~35.7-45 fps (v3) -> ~48-54 fps (v5, stock GPU) -> ~52-73 fps
+  (~63 fps avg, HIT=10.51 ms) when paired with EXPENSIVE_RENDERING GPU
+  boost (custom_boost_gpu_freq=0).
+- Zero flashes across Quick Settings, Volume slider, and PiP.
+---
+ libs/renderengine/skia/AutoBackendTexture.cpp | 20 +++++
+ libs/renderengine/skia/AutoBackendTexture.h   | 17 ++++
+ libs/renderengine/skia/SkiaRenderEngine.cpp   | 86 ++++++++++++++-----
+ libs/renderengine/skia/SkiaRenderEngine.h     |  2 +
+ 4 files changed, 102 insertions(+), 23 deletions(-)
+
+diff --git a/libs/renderengine/skia/AutoBackendTexture.cpp b/libs/renderengine/skia/AutoBackendTexture.cpp
+index acf933869b..941b16ae99 100644
+--- a/libs/renderengine/skia/AutoBackendTexture.cpp
++++ b/libs/renderengine/skia/AutoBackendTexture.cpp
+@@ -38,6 +38,7 @@ void AutoBackendTexture::unref(bool releaseLocalResources) {
+     if (releaseLocalResources) {
+         mSurface = nullptr;
+         mImage = nullptr;
++        mLastFrameNumber = 0;
+     }
+ 
+     mUsageCount--;
+@@ -71,9 +72,28 @@ sk_sp<SkImage> AutoBackendTexture::makeImage(ui::Dataspace dataspace, SkAlphaTyp
+ 
+     mImage = image;
+     mDataspace = dataspace;
++    mLastFrameNumber = 0;
+     return mImage;
+ }
+ 
++sk_sp<SkImage> AutoBackendTexture::makeOrReuseImage(uint64_t frameNumber, ui::Dataspace dataspace,
++                                                    SkAlphaType alphaType,
++                                                    ftl::Flags<ColorSpaceOptions> options) {
++    SFTRACE_CALL();
++    if (frameNumber != 0 && mImage != nullptr && mLastFrameNumber == frameNumber &&
++        mLastImageDataspace == dataspace && mLastAlphaType == alphaType &&
++        mLastOptions == options) {
++        SFTRACE_NAME("makeOrReuseImage HIT");
++        return mImage;
++    }
++    sk_sp<SkImage> image = makeImage(dataspace, alphaType, options);
++    mLastFrameNumber = frameNumber;
++    mLastImageDataspace = dataspace;
++    mLastAlphaType = alphaType;
++    mLastOptions = options;
++    return image;
++}
++
+ sk_sp<SkSurface> AutoBackendTexture::getOrCreateSurface(ui::Dataspace dataspace,
+                                                         ftl::Flags<ColorSpaceOptions> options) {
+     SFTRACE_CALL();
+diff --git a/libs/renderengine/skia/AutoBackendTexture.h b/libs/renderengine/skia/AutoBackendTexture.h
+index abb1c01130..e05ffed852 100644
+--- a/libs/renderengine/skia/AutoBackendTexture.h
++++ b/libs/renderengine/skia/AutoBackendTexture.h
+@@ -100,6 +100,14 @@ public:
+             return mTexture->makeImage(dataspace, alphaType, options);
+         }
+ 
++        // Reuses the cached SkImage when frameNumber and image parameters match,
++        // avoiding redundant backend update/conversion work on unchanged frames.
++        sk_sp<SkImage> makeOrReuseImage(
++                uint64_t frameNumber, ui::Dataspace dataspace, SkAlphaType alphaType,
++                ftl::Flags<ColorSpaceOptions> options = ColorSpaceOptions::None) {
++            return mTexture->makeOrReuseImage(frameNumber, dataspace, alphaType, options);
++        }
++
+         // Makes a new SkSurface from the texture content, if needed.
+         sk_sp<SkSurface> getOrCreateSurface(
+                 ui::Dataspace dataspace,
+@@ -138,6 +146,11 @@ private:
+     sk_sp<SkImage> makeImage(ui::Dataspace dataspace, SkAlphaType alphaType,
+                              ftl::Flags<ColorSpaceOptions> options = ColorSpaceOptions::None);
+ 
++    // Reuses the cached SkImage when frameNumber and image parameters match.
++    sk_sp<SkImage> makeOrReuseImage(
++            uint64_t frameNumber, ui::Dataspace dataspace, SkAlphaType alphaType,
++            ftl::Flags<ColorSpaceOptions> options = ColorSpaceOptions::None);
++
+     // Makes a new SkSurface from the texture content, if needed.
+     sk_sp<SkSurface> getOrCreateSurface(
+             ui::Dataspace dataspace,
+@@ -155,6 +168,10 @@ private:
+     sk_sp<SkImage> mImage = nullptr;
+     sk_sp<SkSurface> mSurface = nullptr;
+     ui::Dataspace mDataspace = ui::Dataspace::UNKNOWN;
++    uint64_t mLastFrameNumber = 0;
++    ui::Dataspace mLastImageDataspace = ui::Dataspace::UNKNOWN;
++    SkAlphaType mLastAlphaType = kUnknown_SkAlphaType;
++    ftl::Flags<ColorSpaceOptions> mLastOptions = ColorSpaceOptions::None;
+ };
+ 
+ } // namespace skia
+diff --git a/libs/renderengine/skia/SkiaRenderEngine.cpp b/libs/renderengine/skia/SkiaRenderEngine.cpp
+index f46ba6437a..a2accbaa6c 100644
+--- a/libs/renderengine/skia/SkiaRenderEngine.cpp
++++ b/libs/renderengine/skia/SkiaRenderEngine.cpp
+@@ -581,15 +581,32 @@ void SkiaRenderEngine::mapExternalTextureBuffer(const sp<GraphicBuffer>& buffer,
+     if (!isThreaded()) {
+         return;
+     }
+-    // We don't attempt to map a buffer if the buffer contains protected content. In GL this is
+-    // important because GPU resources for protected buffers are much more limited. (In Vk we
+-    // simply match the existing behavior for protected buffers.)  We also never cache any
+-    // buffers while in a protected context.
++    // Track protected sampleable buffers so getOrCreateBackendTexture() can lazily cache their
++    // GaneshBackendTexture/EGLImage (and any vendor GPUAUX conversion pool) only when protected
++    // GPU composition actually happens, avoiding per-frame secure heap alloc/free overhead while
++    // adding zero cost during overlay-only DRM playback.
+     const bool isProtectedBuffer = buffer->getUsage() & GRALLOC_USAGE_PROTECTED;
+     // Don't attempt to map buffers if we're not gpu sampleable. Callers shouldn't send a buffer
+     // over to RenderEngine.
+     const bool isGpuSampleable = buffer->getUsage() & GRALLOC_USAGE_HW_TEXTURE;
+-    if (isProtectedBuffer || isProtected() || !isGpuSampleable) {
++    if (!isGpuSampleable) {
++        return;
++    }
++    if (isProtectedBuffer) {
++        if (!supportsProtectedContent()) {
++            return;
++        }
++        SFTRACE_CALL();
++        std::lock_guard<std::mutex> lock(mRenderingMutex);
++        mGraphicBufferExternalRefs[buffer->getId()]++;
++        return;
++    }
++    if (isProtected()) {
++        if (supportsProtectedContent()) {
++            SFTRACE_CALL();
++            std::lock_guard<std::mutex> lock(mRenderingMutex);
++            mGraphicBufferExternalRefs[buffer->getId()]++;
++        }
+         return;
+     }
+     SFTRACE_CALL();
+@@ -632,35 +649,54 @@ void SkiaRenderEngine::unmapExternalTextureBuffer(sp<GraphicBuffer>&& buffer) {
+ 
+         iter->second--;
+ 
+-        // Swap contexts if needed prior to deleting this buffer
++        // Swap contexts if needed prior to deleting each cache entry in the context that owns it.
+         // See Issue 1 of
+         // https://www.khronos.org/registry/EGL/extensions/EXT/EGL_EXT_protected_content.txt: even
+         // when a protected context and an unprotected context are part of the same share group,
+         // protected surfaces may not be accessed by an unprotected context, implying that protected
+         // surfaces may only be freed when a protected context is active.
+-        const bool inProtected = mInProtectedContext;
+-        useProtectedContext(buffer->getUsage() & GRALLOC_USAGE_PROTECTED);
+-
+         if (iter->second == 0) {
+-            mTextureCache.erase(buffer->getId());
+-            mGraphicBufferExternalRefs.erase(buffer->getId());
+-        }
++            const GraphicBufferId id = buffer->getId();
++            const bool inProtected = mInProtectedContext;
++            if (mProtectedTextureCache.find(id) != mProtectedTextureCache.end()) {
++                useProtectedContext(true);
++                mProtectedTextureCache.erase(id);
++            }
++            if (mTextureCache.find(id) != mTextureCache.end()) {
++                useProtectedContext(false);
++                mTextureCache.erase(id);
++            }
++            mGraphicBufferExternalRefs.erase(id);
+ 
+-        // Swap back to the previous context so that cached values of isProtected in SurfaceFlinger
+-        // are up-to-date.
+-        if (inProtected != mInProtectedContext) {
+-            useProtectedContext(inProtected);
++            // Swap back to the previous context so that cached values of isProtected in
++            // SurfaceFlinger are up-to-date.
++            if (inProtected != mInProtectedContext) {
++                useProtectedContext(inProtected);
++            }
+         }
+     }
+ }
+ 
+ std::shared_ptr<AutoBackendTexture::LocalRef> SkiaRenderEngine::getOrCreateBackendTexture(
+         const sp<GraphicBuffer>& buffer, bool isOutputBuffer) {
+-    // Do not lookup the buffer in the cache for protected contexts
+-    if (!isProtected()) {
+-        if (const auto& it = mTextureCache.find(buffer->getId()); it != mTextureCache.end()) {
++    const GraphicBufferId id = buffer->getId();
++    if (isProtected()) {
++        if (const auto& it = mProtectedTextureCache.find(id);
++            it != mProtectedTextureCache.end()) {
+             return it->second;
+         }
++        std::unique_ptr<SkiaBackendTexture> backendTexture =
++                getActiveContext()->makeBackendTexture(buffer->toAHardwareBuffer(),
++                                                       isOutputBuffer);
++        auto ref = std::make_shared<AutoBackendTexture::LocalRef>(std::move(backendTexture),
++                                                                  mTextureCleanupMgr);
++        // Only retain buffers tracked by mapExternalTextureBuffer() so unmap frees them.
++        if (mGraphicBufferExternalRefs.find(id) != mGraphicBufferExternalRefs.end()) {
++            mProtectedTextureCache.insert({id, ref});
++        }
++        return ref;
++    } else if (const auto& it = mTextureCache.find(id); it != mTextureCache.end()) {
++        return it->second;
+     }
+     std::unique_ptr<SkiaBackendTexture> backendTexture =
+             getActiveContext()->makeBackendTexture(buffer->toAHardwareBuffer(), isOutputBuffer);
+@@ -1517,8 +1553,12 @@ void SkiaRenderEngine::drawLayersInternal(
+             const auto alphaType = item.isOpaque              ? kUnknown_SkAlphaType :
+                                    item.usePremultipliedAlpha ? kPremul_SkAlphaType
+                                                               : kUnpremul_SkAlphaType;
+-            sk_sp<SkImage> image =
+-                    imageTextureRef->makeImage(layerDataspace, alphaType, colorSpaceOptions);
++            const bool isProtectedBuffer =
++                    item.buffer->getBuffer()->getUsage() & GRALLOC_USAGE_PROTECTED;
++            sk_sp<SkImage> image = (isProtected() && isProtectedBuffer)
++                    ? imageTextureRef->makeOrReuseImage(item.frameNumber, layerDataspace, alphaType,
++                                                        colorSpaceOptions)
++                    : imageTextureRef->makeImage(layerDataspace, alphaType, colorSpaceOptions);
+             // If the image could not be created in such a way to respect item.isOpaque, then we
+             // need to use a workaround where we treat the image as premultiplied and apply
+             // SkBlendMode::kPlus with opaque black.
+@@ -1998,8 +2038,8 @@ void SkiaRenderEngine::dump(std::string& result) {
+         for (const auto& [id, refCounts] : mGraphicBufferExternalRefs) {
+             StringAppendF(&result, "- 0x%" PRIx64 " - %d refs \n", id, refCounts);
+         }
+-        StringAppendF(&result, "RenderEngine AHB/BackendTexture cache size: %zu\n",
+-                      mTextureCache.size());
++        StringAppendF(&result, "RenderEngine AHB/BackendTexture cache size: %zu (protected: %zu)\n",
++                      mTextureCache.size(), mProtectedTextureCache.size());
+         StringAppendF(&result, "Dumping buffer ids...\n");
+         // TODO(178539829): It would be nice to know which layer these are coming from and what
+         // the texture sizes are.
+diff --git a/libs/renderengine/skia/SkiaRenderEngine.h b/libs/renderengine/skia/SkiaRenderEngine.h
+index 4bf7d55496..6bb0ceb58d 100644
+--- a/libs/renderengine/skia/SkiaRenderEngine.h
++++ b/libs/renderengine/skia/SkiaRenderEngine.h
+@@ -234,6 +234,8 @@ private:
+             GUARDED_BY(mRenderingMutex);
+     std::unordered_map<GraphicBufferId, std::shared_ptr<AutoBackendTexture::LocalRef>> mTextureCache
+             GUARDED_BY(mRenderingMutex);
++    std::unordered_map<GraphicBufferId, std::shared_ptr<AutoBackendTexture::LocalRef>>
++            mProtectedTextureCache GUARDED_BY(mRenderingMutex);
+     AutoBackendTexture::CleanupManager mTextureCleanupMgr GUARDED_BY(mRenderingMutex);
+ 
+     // Alphabetical by type name
+-- 
+2.43.0
+
