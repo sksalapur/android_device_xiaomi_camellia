@@ -53,6 +53,7 @@ Core device features built into every release on this branch:
 - **Prebuilt `MiRemote`** — working IR blaster app pre-installed for Android 17.
 - **5G NR Standalone (SA) Support (`mtk_5g_sa`)** — boot-time `AT+E5GOPT=7` + `config_telephony5gStandalone=true` (verified live on Jio True5G NR SA Band 78) plus `config_hotswapCapable=true`.
 - **Touchscreen Support in AOSP / VoltageOS Recovery** — Novatek `NT36672C`/`NT36672D` & FocalTech `FT8722` recovery touch (`c4f935356` on `FLUX` 6.6 with 5 touch firmwares; `c88153013f53` on 4.14) plus the `minui` DRM null-guard fix (`85bcd136` in `bootable/recovery`).
+- **Widevine L1 (`SVP_ON_MTEE`) Hardware Playback + Live Blur (`FLUX 6.6 v1.3`)** — end-to-end hardware secure decode (`c2.mtk.avc.decoder.secure`, `c2.mtk.vp9.decoder.secure`) and protected overlay display on MIUI 14 firmware (`V14.0.6.0.TKSMIXM`), including screen-lock/unlock survival (`e7a5ce910` legacy `0xC20002B0` secure bank SMC + `mtee_m4u_pm_get()`). Paired with `ro.surface_flinger.protected_contents=true`, `ueventd.mtk.rc` (`0660 system system` on `/dev/dma_heap/mtk_{svp,prot}_region*`), the 4-file `mProtectedTextureCache` + `frameNumber` reuse patch (`v5`) in `frameworks/native` (`AutoBackendTexture.{h,cpp}`, `SkiaRenderEngine.{h,cpp}`), and `EXPENSIVE_RENDERING` `GPUBoostFreq` in `configs/powerhint.json` for flash-free live `KawaseDualFilterV2` blur over DRM video (Quick Settings, Volume slider, and PiP).
 
 ---
 
@@ -106,6 +107,7 @@ On top of `cristidclxvi`'s `lineage-24.0` bring-up, this branch (`voltage-17`) a
 | FM Radio, NFC (`camellian`/`camellianp`) | Untested on 17 (`M2103K19I`) | Expected working from `lineage-24.0` parity (NFC hardware absent on `camellia`) |
 
 ### Minor Known Behaviors
+- **Quick Settings Blur Frame Rate over Widevine L1 Video (~52–73 fps with `v5` + `GPUBoostFreq`):** Live `KawaseDualFilterV2` blur over active Widevine L1 DRM video works with zero flashes (`v5` + `EXPENSIVE_RENDERING` `GPUBoostFreq` improves from `~19–24 fps` unpatched → `~45 fps` `v3` → `~48–54 fps` `v5` stock GPU → **`~52–73 fps`, `~63 fps` avg** with `955 MHz` boost; normal non-DRM QS stays 90 fps and normal overlay-only DRM playback stays at `390 MHz`). The theoretical ceiling during active 24 fps DRM playback is `~71 fps` because closed-source `libgpu_aux.so` / `bltStream2.invalidate()` (`~5.45 ms`) still converts each new 24 fps video frame.
 - **Double-Tap-to-Wake right after Double-Tap-to-Sleep:** Waiting ~0.6 s after the screen goes off allows DT2W to trigger reliably; tapping within the first ~0.55 s lands inside Android's 400 ms `ColorFade` screen-off transition + panel `120 ms` sleep + `nvt_ts_tp_suspend()` (`0x13`) settle window before wakeup gestures arm.
 
 ---
@@ -155,14 +157,15 @@ This port stands directly on the shoulders of the camellia, dm700-devs, LineageO
 
 - **[cristidclxvi](https://github.com/cristidclxvi)** — LineageOS 23.2 & 24.0 (`android_device_xiaomi_camellia`, 4.14.357-openela kernel + Linux 5.10 BPF backport, MT6833 connectivity kernel modules, MediaTek IMS fork, extensive hardware documentation & platform patches).
 - **[dm700-devs](https://github.com/dm700-devs/device_xiaomi_camellia)** contributors — `rio004`, `bengris32`, `Zinadin Zidan`, `SahilSonar`, `Matsvei Niaverau`, `Jerry Zhang`, `Arne Coucheron`, and `Arian` (power HAL extension, vendor sepolicy, init scripts, extract-utils base).
-- **[fieldmar](https://github.com/fieldmar)** — VoLTE IMS root-cause fix, `gold` Wi-Fi/BT firmware, Codec2 MediaTek fence-leak patch, and Wi-Fi repeater hotspot.
+- **[fieldmar](https://github.com/fieldmar)** — VoLTE IMS root-cause fix, `gold` Wi-Fi/BT firmware, Codec2 MediaTek fence-leak patch, MP3 decoder crash fix (`c2.mtk.mp3.decoder` removal), and Wi-Fi repeater hotspot.
 - **[Clément Songis](https://github.com/clement-songis)** — LineageOS charging control & fast-charge toggle, zram writeback & lmkd tuning, A2DP reconnect fix, and `camellian` NFC testing.
 - **[Sushrut1101](https://github.com/Sushrut1101)** — Selected/shipped `gold` connsys firmware set on `dm700-devs`.
-- **[kasowskipawel-hub](https://github.com/kasowskipawel-hub)** — Tested and reviewed `fieldmar`'s PRs on POCO M3 Pro 5G.
+- **[PawelKowalsky](https://github.com/PawelKowalsky)** — Tested and reviewed `fieldmar`'s PRs (incl. MP3 decoder fix) on POCO M3 Pro 5G.
 - **[Aryan Sinha (techyminati)](https://github.com/techyminati)** — Unified `android_vendor_mediatek_ims` package for Android 16+.
 - **[VoltageOS](https://github.com/VoltageOS)** & **[LineageOS](https://github.com/LineageOS)** — Base ROM, frameworks, and MediaTek common HALs.
 - **[SantiPT007](https://github.com/SantiPT007)** & **[_aLpHa](https://github.com/aLpHa-Git-69/kernel_xiaomi_mt6833_66)** — Linux 6.6 (`android15-6.6`) MT6833 kernel port (`camellia-6.6-r2.0`) powering `FLUX`.
 - **[tiann & KernelSU contributors](https://github.com/tiann/KernelSU)** — Official upstream KernelSU (`v3.3.2`) for the optional `FLUX-KSU` variant.
+- **Google Antigravity** — Development assistance with debugging, scripting, and documentation.
 
 ## License
 
